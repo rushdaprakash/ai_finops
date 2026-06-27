@@ -1,0 +1,10 @@
+# ==========================
+# Enterprise AI FinOps Analytics Platform
+# Requirements
+# ==========================
+
+pandas>=2.2.0
+numpy>=1.26.0
+faker>=37.0.0
+tiktoken>=0.9.0
+openpyxl>=3.1.5
