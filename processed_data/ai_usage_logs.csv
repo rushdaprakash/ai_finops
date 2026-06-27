@@ -1,0 +1,1 @@
+request_id	timestamp	session_id	user_id	department	region	feature_type	task_type	model_used	prompt_tokens	completion_tokens	latency_ms	user_rating 	retry_count	error_flag	cost_usd	input_cost_usd	output_cost_usd	estimated_complexity	recommendations	estimated_savings_usd
