@@ -1,0 +1,8 @@
+department_id,department,feature_type,task_type
+1,Customer Support,Support Assistant,Customer Query
+2,Engineering,Code Assistant,Software Development
+3,Finance,Financial Assistant,Financial Analysis
+4,General,General Assistant,General Task
+5,HR,HR Assistant,Recruitment
+6,Legal,Legal Assistant,Document Review
+7,Marketing,Content Generator,Marketing Content

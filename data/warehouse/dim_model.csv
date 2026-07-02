@@ -1,0 +1,4 @@
+model_id,model_used,provider,input_cost_per_million,output_cost_per_million
+1,claude-haiku,Anthropic,0.25,1.25
+2,gemini-flash,Google,0.35,1.05
+3,gpt-4o,OpenAI,5.0,15.0

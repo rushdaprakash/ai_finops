@@ -40,334 +40,299 @@ This project addresses these challenges by constructing a synthetic enterprise A
 
 ---
 
-# Project Architecture
+# 🤖 AI FinOps Analytics Platform
 
-```text
-Raw Dolly Dataset (.jsonl)
-          │
-          ▼
-Process & Clean Data
-          │
-          ▼
-Business Classification Engine
-          │
-          ▼
-Enterprise Metadata Generator
-          │
-          ▼
-Token Calculation Engine
-          │
-          ▼
-Cost Simulation Engine
-          │
-          ▼
-Recommendation Engine
-          │
-          ▼
-Dataset Validation
-          │
-          ▼
-Enterprise AI Usage Dataset
-          │
-          ▼
-PostgreSQL Data Warehouse
-          │
-          ▼
-SQL Analytics
-          │
-          ▼
-Power BI Executive Dashboard
+An end-to-end AI FinOps analytics platform that simulates enterprise AI usage, builds a PostgreSQL data warehouse, performs advanced SQL analytics, and delivers business intelligence for monitoring AI cost, performance, and optimization opportunities.
+
+---
+
+## 📌 Project Overview
+
+As organizations rapidly adopt Large Language Models (LLMs), understanding AI usage, operational performance, and associated costs becomes increasingly important.
+
+This project demonstrates how AI usage logs can be transformed into a business-ready analytics platform through a complete data engineering and business intelligence pipeline.
+
+The project simulates enterprise AI usage across multiple departments and regions, estimates token usage and inference costs, generates optimization recommendations, stores the processed data inside a PostgreSQL star-schema warehouse, and exposes business-ready semantic views for Power BI reporting.
+
+---
+
+## 🎯 Objectives
+
+- Simulate enterprise AI usage using real prompt-response datasets
+- Build a scalable ETL pipeline using Python
+- Estimate token usage and inference costs
+- Generate AI optimization recommendations
+- Design a normalized PostgreSQL data warehouse
+- Perform advanced business analytics using SQL
+- Build executive dashboards in Power BI *(In Progress)*
+
+---
+
+# 🏗️ System Architecture
+
+```
+                  Databricks Dolly 15K
+                           │
+                           ▼
+                  Python ETL Pipeline
+                           │
+        ┌──────────────────┼──────────────────┐
+        │                  │                  │
+        ▼                  ▼                  ▼
+ Metadata Generation   Token Estimation   Cost Engine
+        │                  │                  │
+        └──────────────────┼──────────────────┘
+                           ▼
+                Recommendation Engine
+                           ▼
+             PostgreSQL Data Warehouse
+                           ▼
+                  Star Schema Design
+                           ▼
+                Advanced SQL Analytics
+                           ▼
+                  Semantic SQL Views
+                           ▼
+               Power BI Dashboard (WIP)
 ```
 
 ---
 
-# Current Project Status
+# 📂 Project Structure
 
-## Completed
+```
+ai_finops/
+
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   └── warehouse/
+│
+├── pipeline/
+│
+├── sql/
+│   ├── analytics/
+│   ├── schema.sql
+│   ├── 08_views.sql
+│   └── 09_data_quality_checks.sql
+│
+├── docs/
+│
+├── dashboard/
+│
+├── README.md
+├── requirements.txt
+└── .gitignore
+```
+
+---
+
+# ⚙️ Tech Stack
+
+### Programming
+
+- Python
+- SQL
 
 ### Data Processing
 
-* Reads the Databricks Dolly 15K dataset
-* Removes duplicate records
-* Cleans text fields
-* Exports structured intermediate datasets
+- Pandas
+- NumPy
+
+### Database
+
+- PostgreSQL
+- pgAdmin 4
+
+### Analytics
+
+- Advanced SQL
+- Window Functions
+- CTEs
+- Ranking Functions
+
+### Visualization
+
+- Power BI *(In Progress)*
+
+### Version Control
+
+- Git
+- GitHub
 
 ---
 
-### Business Classification Engine
+# 🔄 ETL Pipeline
 
-Automatically identifies:
+The ETL pipeline consists of multiple modular stages.
 
-* Department
-* Feature Type
-* Task Type
-* Estimated Task Complexity
-
-using rule-based NLP and keyword classification.
-
----
-
-### Enterprise Metadata Generation
-
-Generates realistic enterprise metadata including:
-
-* Request IDs
-* Session IDs
-* Employee IDs
-* Regions
-* Timestamps
-* AI Model Selection
-* Retry Counts
-* Error Flags
+| Stage | Description |
+|--------|-------------|
+| Process Dolly Dataset | Converts raw JSONL into structured CSV |
+| Business Classification | Assigns departments, task types and feature categories |
+| Metadata Generation | Creates request IDs, timestamps, users and sessions |
+| Token Estimation | Estimates prompt and completion token usage |
+| Cost Calculation | Computes AI inference costs |
+| Recommendation Engine | Generates optimization recommendations |
+| Warehouse Normalization | Creates star-schema dimension and fact tables |
+| PostgreSQL Loader | Loads warehouse into PostgreSQL |
 
 ---
 
-### Token Analytics
+# 🗄️ Data Warehouse
 
-Uses the OpenAI tokenizer (`tiktoken`) to calculate:
+The warehouse follows a **Star Schema**.
 
-* Prompt Tokens
-* Completion Tokens
+### Fact Table
 
-instead of generating random token counts.
+- fact_ai_usage
 
----
+### Dimension Tables
 
-### AI Cost Engine
-
-Calculates:
-
-* Input Token Cost
-* Output Token Cost
-* Total Request Cost
-* Estimated Latency
-* User Satisfaction Rating
-
-using model pricing and operational heuristics.
+- dim_department
+- dim_region
+- dim_model
 
 ---
 
-### Recommendation Engine
+# 📊 Analytics Modules
 
-Generates actionable recommendations such as:
+The project contains business-focused SQL reports.
 
-* Switch to cheaper models
-* Optimize prompt engineering
-* Reduce prompt length
-* Improve response quality
-* Investigate latency issues
+### Executive Analytics
 
-Each recommendation also estimates potential cost savings.
+- AI Spend
+- Requests
+- Token Consumption
+- Monthly Trends
 
----
+### Cost Optimization
 
-### Dataset Validation
+- Department Spend
+- Model Cost
+- Optimization Opportunities
+- Estimated Savings
 
-Validates:
+### Operational Performance
 
-* Missing values
-* Duplicate identifiers
-* Invalid ratings
-* Invalid token counts
-* Invalid costs
-* Invalid latency values
+- Latency Analysis
+- Retry Analysis
+- Error Rates
+- Operational Health
 
-before the data enters the analytics pipeline.
+### Model Intelligence
 
----
+- Cost Efficiency
+- ROI Score
+- Rating per Dollar
+- Model Comparison
 
-# Current Pipeline
+### User Behavior
 
-```
-Databricks Dolly 15K
-        │
-        ▼
-step1_dolly.csv
-        │
-        ▼
-step2_business.csv
-        │
-        ▼
-step3_metadata.csv
-        │
-        ▼
-step4_tokens.csv
-        │
-        ▼
-step5_costs.csv
-        │
-        ▼
-step6_recommendations.csv
-        │
-        ▼
-Validation Report
-```
+- Department Adoption
+- Regional Usage
+- Session Analytics
+- Feature Usage
 
----
+### Recommendation Analytics
 
-# Repository Structure
+- Optimization Candidates
+- Savings Analysis
+- Recommendation Distribution
 
-```
-AI_FINOPS/
+### Advanced SQL
 
-data/
-│
-├── raw/
-│      databricks-dolly-15k.jsonl
-│
-└── processed/
-
-pipeline/
-
-dashboard/
-
-sql/
-
-docs/
-
-notebooks/
-
-README.md
-
-requirements.txt
-```
+- Window Functions
+- CTEs
+- Ranking
+- Running Totals
+- Moving Average
+- LAG / LEAD
+- NTILE
+- Correlated Subqueries
 
 ---
 
-# Technologies Used
+# 📈 Semantic Layer
 
-## Programming
+Business-ready SQL views are created for Power BI.
 
-* Python 3.12
-* Pandas
-* NumPy
-
----
-
-## Data Engineering
-
-* JSONL Processing
-* ETL Pipeline
-* Synthetic Enterprise Data Generation
+- vw_executive_summary
+- vw_department_performance
+- vw_model_performance
+- vw_operational_metrics
+- vw_recommendation_summary
+- vw_region_summary
+- vw_complexity_summary
+- vw_monthly_trend
 
 ---
 
-## NLP
+# ✅ Data Quality Validation
 
-* tiktoken
-* Rule-Based Text Classification
+The warehouse includes validation scripts for:
 
----
-
-## Data Storage
-
-* PostgreSQL *(Upcoming)*
-
----
-
-## Business Intelligence
-
-* Power BI *(Upcoming)*
+- Duplicate Requests
+- Missing Foreign Keys
+- Invalid Ratings
+- Negative Costs
+- Missing Recommendations
+- Missing Complexity
+- Orphan Records
 
 ---
 
-## SQL
+# 🚀 Current Progress
 
-* PostgreSQL
-* Window Functions
-* Common Table Expressions (Upcoming)
-
----
-
-# Why Databricks Dolly?
-
-Instead of generating completely synthetic prompts using libraries such as Faker, this project begins with the Databricks Dolly 15K instruction dataset.
-
-Using real instruction-response pairs provides:
-
-* More realistic enterprise prompts
-* Natural language diversity
-* Authentic token distributions
-* Better simulation of employee interactions with AI systems
-
-Enterprise metadata, operational telemetry, and financial metrics are then systematically derived through rule-based enrichment.
+| Module | Status |
+|---------|--------|
+| Dataset Processing | ✅ |
+| ETL Pipeline | ✅ |
+| Metadata Generation | ✅ |
+| Token Estimation | ✅ |
+| Cost Calculation | ✅ |
+| Recommendation Engine | ✅ |
+| PostgreSQL Warehouse | ✅ |
+| Star Schema | ✅ |
+| Advanced SQL Analytics | ✅ |
+| Semantic Views | ✅ |
+| Data Quality Validation | ✅ |
+| Power BI Dashboard | 🚧 In Progress |
 
 ---
 
-# Why Not Use Real Enterprise Logs?
+# 📌 Future Improvements
 
-Enterprise AI usage logs contain sensitive information including:
-
-* Internal company prompts
-* Customer data
-* Proprietary workflows
-* Confidential business operations
-
-These datasets are generally unavailable to the public.
-
-This project reconstructs enterprise telemetry while preserving realistic operational behavior.
+- Interactive Power BI Dashboard
+- Executive KPI Monitoring
+- AI Cost Forecasting
+- Budget Alerts
+- What-if Cost Simulation
+- Model Migration Simulator
+- Automated Monthly Reports
 
 ---
 
-# Planned Features
+# 💼 Skills Demonstrated
 
-## Database Layer
-
-* PostgreSQL Warehouse
-* Relational Schema
-* Optimized Indexing
-
----
-
-## Analytics Layer
-
-* Department Cost Analysis
-* Model Utilization
-* Token Consumption
-* Latency Analysis
-* Cost Forecasting
-* Recommendation Analytics
+- Data Engineering
+- ETL Pipeline Development
+- PostgreSQL
+- Data Warehousing
+- Star Schema Design
+- SQL Analytics
+- Advanced SQL
+- Business Intelligence
+- AI FinOps
+- Data Quality Validation
+- Git & GitHub
 
 ---
 
-## SQL
+# 👤 Author
 
-* 30+ Analytical SQL Queries
-* Views
-* Window Functions
-* CTEs
-* Ranking
-* Time-Series Analysis
+**Rushda Prakash**
 
----
+Final Year B.Tech Student
 
-## Dashboard
-
-Executive Dashboard including:
-
-* Total AI Spend
-* Department-wise Spending
-* Model Utilization
-* Token Consumption
-* AI Cost Forecast
-* Optimization Opportunities
-* Estimated Savings
-
----
-
-# Future Improvements
-
-* ML-based business classification
-* Real API telemetry integration
-* Streaming analytics
-* Anomaly detection
-* Automated AI FinOps reporting
-* Interactive Streamlit interface
-
----
-
-# Disclaimer
-
-This project is intended for educational and portfolio purposes.
-
-The underlying prompts originate from the Databricks Dolly 15K dataset. Enterprise metadata, operational metrics, and financial analytics are synthetically generated to emulate realistic organizational AI usage while avoiding exposure of confidential enterprise data.
+Data Engineering | Business Intelligence | AI Analytics
