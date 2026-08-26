@@ -7,12 +7,23 @@ import psycopg2
 
 conn = psycopg2.connect(
     host="localhost",
-    database="ai_finops",
+    database="aifinops",
     user="postgres",
     password="Rushda01!"
 )
 
 cursor = conn.cursor()
+
+cursor.execute("SELECT current_database(), current_schema();")
+print(cursor.fetchone())
+
+cursor.execute("""
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public';
+""")
+
+print(cursor.fetchall())
 
 # ======================================
 # LOAD CSV FILES
@@ -31,7 +42,7 @@ print("CSV files loaded successfully!")
 
 for _, row in department.iterrows():
     cursor.execute("""
-        INSERT INTO dim_department
+        INSERT INTO public.dim_department
         VALUES (%s,%s,%s,%s)
     """,
     tuple(row)

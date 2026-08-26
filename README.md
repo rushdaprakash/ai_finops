@@ -1,338 +1,323 @@
-# Enterprise AI FinOps Analytics Platform
+# ⚡ Enterprise AI Cost Optimization & Governance Platform (AI FinOps Gateway)
 
-> **A data engineering and business intelligence platform for analyzing, optimizing, and forecasting enterprise Generative AI operational costs.**
-
----
-
-## Overview
-
-As organizations increasingly integrate Large Language Models (LLMs) into their workflows, operational AI costs have become one of the fastest-growing technology expenses. Teams often deploy multiple models across departments without visibility into API usage, token consumption, latency, or cost efficiency.
-
-This project aims to simulate an enterprise AI environment and build a complete analytics platform capable of monitoring AI usage, identifying cost optimization opportunities, and supporting executive decision-making.
-
-Unlike traditional dashboard projects, this repository focuses on constructing a realistic AI telemetry dataset from publicly available instruction-following data, enriching it with enterprise operational metadata, and building a complete analytics pipeline before visualization.
+> **An API-driven AI FinOps Gateway and Governance Platform that inspects incoming LLM prompts in real-time, estimates token-level costs, dynamically routes requests to cost-efficient models (e.g. GPT-4o → Claude Haiku), enforces departmental budgets, and tracks automated savings.**
 
 ---
 
-## Problem Statement
-
-Organizations using Generative AI frequently encounter several challenges:
-
-* Lack of visibility into AI spending
-* No understanding of which departments consume the most resources
-* Difficulty identifying unnecessary usage of expensive models
-* Limited insight into token consumption and latency
-* Absence of recommendations for reducing AI operational costs
-
-This project addresses these challenges by constructing a synthetic enterprise AI telemetry dataset and developing a FinOps analytics framework.
-
----
-
-# Project Objectives
-
-* Simulate realistic enterprise AI usage logs
-* Calculate token-level operational costs
-* Track latency and AI performance metrics
-* Identify inefficient model usage
-* Recommend cost optimization strategies
-* Build executive dashboards for AI financial operations
-* Demonstrate a complete data engineering and analytics workflow
+## 📖 Table of Contents
+1. [Overview & Problem Statement](#-overview--problem-statement)
+2. [System Architecture](#-system-architecture)
+3. [Deep-Dive Feature Breakdown & User Guide](#-deep-dive-feature-breakdown--user-guide)
+   - [Feature 1: Active AI Request Gateway](#feature-1-active-ai-request-gateway)
+   - [Feature 2: Live AI Gateway Sandbox UI](#feature-2-live-ai-gateway-sandbox-ui)
+   - [Feature 3: Smart Model Router & Decision Engine](#feature-3-smart-model-router--decision-engine)
+   - [Feature 4: Governance Policies & Weight Settings](#feature-4-governance-policies--weight-settings)
+   - [Feature 5: Department Budgets & Governance Alerts](#feature-5-department-budgets--governance-alerts)
+   - [Feature 6: Applications & API Key Management](#feature-6-applications--api-key-management)
+   - [Feature 7: Executive Dashboard Analytics & Audit Log](#feature-7-executive-dashboard-analytics--audit-log)
+   - [Feature 8: Dual Data Engine (Live API + Dolly 15K Warehouse)](#feature-8-dual-data-engine-live-api--dolly-15k-warehouse)
+4. [Project Structure](#-project-structure)
+5. [Installation & Getting Started](#-installation--getting-started)
+6. [API Reference & Code Examples](#-api-reference--code-examples)
+7. [Testing & Quality Verification](#-testing--quality-verification)
+8. [Author & Portfolio Summary](#-author--portfolio-summary)
 
 ---
 
-# 🤖 AI FinOps Analytics Platform
+## 📌 Overview & Problem Statement
 
-An end-to-end AI FinOps analytics platform that simulates enterprise AI usage, builds a PostgreSQL data warehouse, performs advanced SQL analytics, and delivers business intelligence for monitoring AI cost, performance, and optimization opportunities.
+As organizations rapidly integrate Large Language Models (LLMs) into internal products, AI operational spend has become one of the fastest-growing technology expenses. Developer teams frequently route simple, routine instructions (*e.g., writing a short email or summarizing text*) to premium models like `GPT-4o` or `Claude Opus` without visibility into token costs or latency.
 
----
+### The Solution: Active Gateway Governance
+Instead of passively reporting historical spending in a post-hoc BI dashboard, this platform acts as an **Active AI Gateway** positioned between enterprise applications and LLM providers.
 
-## 📌 Project Overview
-
-As organizations rapidly adopt Large Language Models (LLMs), understanding AI usage, operational performance, and associated costs becomes increasingly important.
-
-This project demonstrates how AI usage logs can be transformed into a business-ready analytics platform through a complete data engineering and business intelligence pipeline.
-
-The project simulates enterprise AI usage across multiple departments and regions, estimates token usage and inference costs, generates optimization recommendations, stores the processed data inside a PostgreSQL star-schema warehouse, and exposes business-ready semantic views for Power BI reporting.
-
----
-
-## 🎯 Objectives
-
-- Simulate enterprise AI usage using real prompt-response datasets
-- Build a scalable ETL pipeline using Python
-- Estimate token usage and inference costs
-- Generate AI optimization recommendations
-- Design a normalized PostgreSQL data warehouse
-- Perform advanced business analytics using SQL
-- Build executive dashboards in Power BI *(In Progress)*
+When an application sends an LLM prompt:
+1. The Gateway inspects prompt complexity and counts tokens using `tiktoken` (`cl100k_base`).
+2. It evaluates company governance policies and department monthly budget status.
+3. If a simple prompt is requesting an expensive model, the **Smart Router** automatically reroutes the request to a cost-effective alternative (*e.g., Claude Haiku or Gemini Flash*).
+4. The system calculates exact input/output costs, records **74% to 92% instant dollar savings**, and logs real-time telemetry into a PostgreSQL data warehouse.
 
 ---
 
-# 🏗️ System Architecture
+## 🏗️ System Architecture
 
 ```
-                  Databricks Dolly 15K
-                           │
-                           ▼
-                  Python ETL Pipeline
-                           │
-        ┌──────────────────┼──────────────────┐
-        │                  │                  │
-        ▼                  ▼                  ▼
- Metadata Generation   Token Estimation   Cost Engine
-        │                  │                  │
-        └──────────────────┼──────────────────┘
-                           ▼
-                Recommendation Engine
-                           ▼
-             PostgreSQL Data Warehouse
-                           ▼
-                  Star Schema Design
-                           ▼
-                Advanced SQL Analytics
-                           ▼
-                  Semantic SQL Views
-                           ▼
-               Power BI Dashboard (WIP)
+                       ENTERPRISE AI APPLICATIONS
+          (Customer Support Bot, HR Assistant, Code Assistant)
+                                 │
+                                 ▼
+                    AI FinOps Gateway (FastAPI)
+                POST /api/v1/generate | /api/v1/analyze
+                                 │
+         ┌───────────────────────┼───────────────────────┐
+         ▼                       ▼                       ▼
+  Complexity Engine        Policy Engine           Budget Engine
+  (Simple/Med/Complex)   (Cost/Quality/Latency)   (Department Limits)
+         │                       │                       │
+         └───────────────────────┼───────────────────────┘
+                                 ▼
+                       Smart Model Router
+             (Dynamic Rerouting: GPT-4o → Haiku)
+                                 │
+                 ┌───────────────┴───────────────┐
+                 ▼                               ▼
+           LLM Provider                  Telemetry Logger
+        (OpenAI / Claude / Gemini)     (Real-time Fact Storage)
+                 │                               │
+                 └───────────────┬───────────────┘
+                                 ▼
+                Modern SaaS Web Application UI
+         (Live Sandbox, Budgets, Policies, KPIs, Audit Logs)
 ```
 
 ---
 
-# 📂 Project Structure
+## 🛠️ Deep-Dive Feature Breakdown & User Guide
+
+### Feature 1: Active AI Request Gateway
+* **What it does**: Intercepts LLM prompt requests via REST API (`POST /api/v1/generate`).
+* **How it works**:
+  - The `complexity_engine` checks text word count and technical keyword heuristics (*e.g. SQL, async, Docker, architecture*) to categorize instructions into **Simple**, **Medium**, or **Complex**.
+  - The `pricing_engine` calculates exact prompt and completion token counts via OpenAI's `tiktoken` library and evaluates pricing per million tokens across all providers.
+* **How to use**: Call the `/api/v1/generate` API endpoint directly from any Python, JavaScript, or cURL client.
+
+---
+
+### Feature 2: Live AI Gateway Sandbox UI
+* **What it does**: Provides a visual testing workspace for developers and FinOps managers.
+* **How to use**:
+  1. Open the web dashboard (`http://localhost:8000`) and click **AI Gateway Sandbox** on the sidebar.
+  2. Type a user instruction in the text area or click one of the preset buttons (*Simple Leave Request Email, Complex SQL Query Refactor, Legal NDA Review*).
+  3. Select a requested model (*e.g. GPT-4o*) and initiating department (*e.g. Engineering*).
+  4. Click **Run & Optimize Request**.
+  5. The output panel instantly displays:
+     - **Complexity Badge** (*Simple, Medium, Complex*)
+     - **Routing Decision** (*e.g. Auto-routed from GPT-4o to Claude Haiku*)
+     - **Actual Cost vs. Dollar Savings** (*e.g. Saved $0.000415 / 92.2%*)
+     - **Simulated LLM Response Text**
+
+---
+
+### Feature 3: Smart Model Router & Decision Engine
+* **What it does**: Executes dynamic model selection based on cost-efficiency matrices.
+* **Routing Logic Matrix**:
+  | Prompt Complexity | Requested Model | Rerouted Target Model | Typical Cost Reduction |
+  | :--- | :--- | :--- | :---: |
+  | **Simple** (<12 words, routine) | `gpt-4o` | `claude-haiku` | **~90%** |
+  | **Simple** (<12 words, routine) | `claude-opus` | `claude-haiku` | **~97%** |
+  | **Medium** (20–50 words) | `claude-opus` | `gpt-4o` | **~75%** |
+  | **Complex** (Technical / Code) | `gpt-4o` | `gpt-4o` (Unchanged) | **0% (Quality Preserved)** |
+
+---
+
+### Feature 4: Governance Policies & Weight Settings
+* **What it does**: Gives administrators control over optimization aggressive levels.
+* **Configurable Sliders**:
+  - **Cost Optimization Weight (0-100%)**: Higher values aggressively optimize simple & medium prompts.
+  - **Response Quality Target Weight (0-100%)**: Higher values protect premium models for code & architecture queries.
+  - **Latency Weight (0-100%)**: Prioritizes low-latency models for fast response applications.
+  - **Automated Rerouting Toggle**: Enable/disable automatic model switching globally.
+* **How to use**: Navigate to **Routing Policies** on the sidebar, adjust sliders, and click **Save Policy Configuration**.
+
+---
+
+### Feature 5: Department Budgets & Governance Alerts
+* **What it does**: Implements departmental monthly budget limits (*Engineering, Marketing, Customer Support, Finance, Legal, HR, General*).
+* **Alert Status Levels**:
+  - `Normal` (< 80% budget consumed)
+  - `Warning` (≥ 80% alert threshold reached)
+  - `Exceeded` (≥ 100% monthly budget reached)
+* **Automatic Enforcement**: When a department reaches `Warning` or `Exceeded` status, the gateway automatically activates aggressive cost routing for all incoming requests from that department.
+* **How to use**: View budget progress meters under **Budgets & Alerts** in the dashboard.
+
+---
+
+### Feature 6: Applications & API Key Management
+* **What it does**: Provides a SaaS API key system associating every request with an enterprise application (*e.g. Customer Support Bot, HR Assistant, Code Assistant*).
+* **How to use**: Click **Apps & API Keys** on the sidebar to generate new API keys (`sk_live_...`) or review key statuses.
+
+---
+
+### Feature 7: Executive Dashboard Analytics & Audit Log
+* **What it does**: Displays high-impact executive metrics and historical request audit logs.
+* **Key Metrics**:
+  - **Total Spend ($)**: Total operational cost across all processed requests.
+  - **Automated Savings ($)**: Total cumulative dollars saved via gateway model rerouting.
+  - **Optimization Rate (%)**: Percentage of requests automatically rerouted.
+  - **Total Requests**: Total processed instruction volume.
+* **Visual Charts**: Interactive Chart.js graphs for **Monthly Spend & Savings Trends** and **Department Spend Distribution**.
+* **Telemetry Audit Log**: Searchable table displaying `Request ID`, `Timestamp`, `Department`, `Requested Model`, `Routed Model`, `Complexity`, `Cost ($)`, `Savings ($)`, and `Latency (ms)`.
+
+---
+
+### Feature 8: Dual Data Engine (Live API + Dolly 15K Warehouse)
+* **What it does**: Blends real-time live API request telemetry with historical warehouse data.
+* **Why it matters**: Out-of-the-box, the dashboard is pre-populated with **14,779 historical request records** derived from the Databricks Dolly 15K dataset stored in [`data/warehouse/fact_ai_usage.csv`](file:///d:/ai_finops/data/warehouse/fact_ai_usage.csv). When live requests are made via `/api/v1/generate`, they are seamlessly merged into the database and executive KPIs update dynamically.
+
+---
+
+## 📂 Project Structure
 
 ```
 ai_finops/
-
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── warehouse/
+├── app/                           # FastAPI Gateway Backend
+│   ├── api/
+│   │   └── v1/
+│   │       └── endpoints.py       # REST API Endpoints (/generate, /analyze, /kpis, /budgets)
+│   ├── services/
+│   │   ├── complexity_engine.py   # Text Complexity Classifier
+│   │   ├── pricing_engine.py      # Tiktoken Tokenizer & Cost Calculation
+│   │   ├── policy_engine.py       # Governance Policy Evaluator
+│   │   ├── router_engine.py       # Smart Model Router & Decision Logic
+│   │   ├── telemetry_service.py   # Real-Time DB Fact Logger & Spend Tracker
+│   │   └── demo_service.py        # Dolly 15K Warehouse Data Loader
+│   ├── config.py                  # Model Pricing Matrix & Global Settings
+│   ├── db.py                      # SQLAlchemy Database Session Manager
+│   ├── models.py                  # ORM Table Definitions (AIRequest, Budget, Policy, ApiKey)
+│   ├── schemas.py                 # Pydantic Request/Response Models
+│   └── main.py                    # FastAPI Application Entrypoint & Static Server
 │
-├── pipeline/
+├── dashboard/                     # SaaS Web Application Frontend
+│   ├── index.html                 # Sidebar Navigation Dashboard Interface
+│   ├── css/
+│   │   └── style.css              # Custom Tailwind Glassmorphism Styling
+│   └── js/
+│       └── app.js                 # SPA Navigation, REST Client & Chart.js Controllers
 │
-├── sql/
-│   ├── analytics/
-│   ├── schema.sql
-│   ├── 08_views.sql
-│   └── 09_data_quality_checks.sql
+├── data/                          # Data Storage & Databricks Dolly 15K Warehouse
+│   ├── raw/                       # Raw Databricks Dolly 15K JSONL
+│   ├── processed/                 # Staged ETL Pipeline CSV Outputs
+│   └── warehouse/                 # Star Schema CSVs (fact_ai_usage, dim_department, etc.)
 │
-├── docs/
+├── pipeline/                      # Data Ingestion & ETL Scripts
+│   ├── process_dolly.py           # JSONL to Cleaned Prompt CSV
+│   ├── classify_buisness.py       # Department & Task Classifier
+│   ├── generate_metadata.py       # Synthetic Telemetry Metadata Generator
+│   ├── calculate_tokens.py        # Token Counter Script
+│   ├── calculate_costs.py         # Cost & Latency Modeling
+│   └── recommendations.py         # Rule-based Recommendation Engine
 │
-├── dashboard/
+├── sql/                           # PostgreSQL Schema & Analytical Views
+│   ├── schema.sql                 # DDL Table Schemas & Foreign Keys
+│   ├── 08_views.sql               # Semantic SQL Views
+│   └── analytics/                 # 7 Modular Analytical SQL Query Files
 │
-├── README.md
-├── requirements.txt
-└── .gitignore
+├── test_gateway.py                # System Integration Test Suite
+├── requirements.txt               # Dependencies
+└── README.md                      # Comprehensive Project Documentation
 ```
 
 ---
 
-# ⚙️ Tech Stack
+## 💻 Installation & Getting Started
 
-### Programming
+### 1. Prerequisites
+- Python 3.10+ installed.
+- (Optional) PostgreSQL installed (defaults to SQLite if PostgreSQL is not configured).
 
-- Python
-- SQL
+### 2. Clone Repository & Setup Virtual Environment
 
-### Data Processing
+```bash
+git clone https://github.com/rushdaprakash/ai_finops.git
+cd ai_finops
 
-- Pandas
-- NumPy
+# Create and activate virtual environment
+python -m venv venv
+# On Windows PowerShell:
+.\venv\Scripts\Activate.ps1
+# On Linux/macOS:
+source venv/bin/activate
+```
 
-### Database
+### 3. Install Dependencies
 
-- PostgreSQL
-- pgAdmin 4
+```bash
+pip install -r requirements.txt
+```
 
-### Analytics
+### 4. Run System Integration Tests
 
-- Advanced SQL
-- Window Functions
-- CTEs
-- Ranking Functions
+```bash
+python test_gateway.py
+```
 
-### Visualization
+### 5. Launch the AI FinOps Gateway Server
 
-- Power BI *(In Progress)*
+```bash
+python -m uvicorn app.main:app --reload --port 8000
+```
 
-### Version Control
-
-- Git
-- GitHub
-
----
-
-# 🔄 ETL Pipeline
-
-The ETL pipeline consists of multiple modular stages.
-
-| Stage | Description |
-|--------|-------------|
-| Process Dolly Dataset | Converts raw JSONL into structured CSV |
-| Business Classification | Assigns departments, task types and feature categories |
-| Metadata Generation | Creates request IDs, timestamps, users and sessions |
-| Token Estimation | Estimates prompt and completion token usage |
-| Cost Calculation | Computes AI inference costs |
-| Recommendation Engine | Generates optimization recommendations |
-| Warehouse Normalization | Creates star-schema dimension and fact tables |
-| PostgreSQL Loader | Loads warehouse into PostgreSQL |
+### 6. Access Platform Interfaces
+- **SaaS Web Dashboard & Sandbox**: Open `http://localhost:8000` in your web browser.
+- **Swagger Interactive API Documentation**: Open `http://localhost:8000/docs`.
 
 ---
 
-# 🗄️ Data Warehouse
+## 📡 API Reference & Code Examples
 
-The warehouse follows a **Star Schema**.
+### `POST /api/v1/generate`
+Main Gateway Endpoint. Receives LLM instruction, evaluates policy & budget, reroutes model if beneficial, and records telemetry.
 
-### Fact Table
+#### Example Python Request:
+```python
+import requests
 
-- fact_ai_usage
+payload = {
+    "prompt": "Write a short email asking my manager for leave tomorrow.",
+    "preferred_model": "gpt-4o",
+    "department": "Engineering"
+}
 
-### Dimension Tables
+response = requests.post("http://localhost:8000/api/v1/generate", json=payload)
+print(response.json())
+```
 
-- dim_department
-- dim_region
-- dim_model
-
----
-
-# 📊 Analytics Modules
-
-The project contains business-focused SQL reports.
-
-### Executive Analytics
-
-- AI Spend
-- Requests
-- Token Consumption
-- Monthly Trends
-
-### Cost Optimization
-
-- Department Spend
-- Model Cost
-- Optimization Opportunities
-- Estimated Savings
-
-### Operational Performance
-
-- Latency Analysis
-- Retry Analysis
-- Error Rates
-- Operational Health
-
-### Model Intelligence
-
-- Cost Efficiency
-- ROI Score
-- Rating per Dollar
-- Model Comparison
-
-### User Behavior
-
-- Department Adoption
-- Regional Usage
-- Session Analytics
-- Feature Usage
-
-### Recommendation Analytics
-
-- Optimization Candidates
-- Savings Analysis
-- Recommendation Distribution
-
-### Advanced SQL
-
-- Window Functions
-- CTEs
-- Ranking
-- Running Totals
-- Moving Average
-- LAG / LEAD
-- NTILE
-- Correlated Subqueries
+#### Example Response JSON:
+```json
+{
+  "request_id": "REQ20250826184510AB12",
+  "timestamp": "2025-08-26T18:45:10",
+  "prompt": "Write a short email asking my manager for leave tomorrow.",
+  "response": "[Simulated Response from claude-haiku (Anthropic)]: Request processed successfully.",
+  "optimization": {
+    "optimization_applied": true,
+    "requested_model": "gpt-4o",
+    "selected_model": "claude-haiku",
+    "provider": "Anthropic",
+    "estimated_complexity": "Simple",
+    "prompt_tokens": 14,
+    "completion_tokens": 40,
+    "requested_cost_usd": 0.00067,
+    "actual_cost_usd": 0.0000535,
+    "estimated_savings_usd": 0.0006165,
+    "savings_percentage": 92.01,
+    "latency_ms": 472,
+    "recommendation": "Auto-routed from gpt-4o to claude-haiku (Simple complexity)"
+  }
+}
+```
 
 ---
 
-# 📈 Semantic Layer
+## ✅ Testing & Quality Verification
 
-Business-ready SQL views are created for Power BI.
+The system includes automated integration tests ([`test_gateway.py`](file:///d:/ai_finops/test_gateway.py)) that verify:
+1. **Complexity Heuristics**: Ensures short routine prompts are classified as `Simple` and complex code queries are identified as `Medium`/`Complex`.
+2. **Pricing Engine**: Validates exact token calculations and USD costs.
+3. **Smart Router Decisions**: Confirms `GPT-4o` requests for simple prompts are rerouted to `Claude Haiku` with >90% savings.
+4. **Data Warehouse Ingestion**: Verifies that historical Dolly 15K data is correctly loaded.
 
-- vw_executive_summary
-- vw_department_performance
-- vw_model_performance
-- vw_operational_metrics
-- vw_recommendation_summary
-- vw_region_summary
-- vw_complexity_summary
-- vw_monthly_trend
-
----
-
-# ✅ Data Quality Validation
-
-The warehouse includes validation scripts for:
-
-- Duplicate Requests
-- Missing Foreign Keys
-- Invalid Ratings
-- Negative Costs
-- Missing Recommendations
-- Missing Complexity
-- Orphan Records
+Run the test suite at any time:
+```bash
+python test_gateway.py
+```
 
 ---
 
-# 🚀 Current Progress
+## 👤 Author & Portfolio Summary
 
-| Module | Status |
-|---------|--------|
-| Dataset Processing | ✅ |
-| ETL Pipeline | ✅ |
-| Metadata Generation | ✅ |
-| Token Estimation | ✅ |
-| Cost Calculation | ✅ |
-| Recommendation Engine | ✅ |
-| PostgreSQL Warehouse | ✅ |
-| Star Schema | ✅ |
-| Advanced SQL Analytics | ✅ |
-| Semantic Views | ✅ |
-| Data Quality Validation | ✅ |
-| Power BI Dashboard | 🚧 In Progress |
+**Rushda Prakash**  
+*Final Year B.Tech Student | Data Engineering | Business Intelligence | AI Analytics*
 
----
-
-# 📌 Future Improvements
-
-- Interactive Power BI Dashboard
-- Executive KPI Monitoring
-- AI Cost Forecasting
-- Budget Alerts
-- What-if Cost Simulation
-- Model Migration Simulator
-- Automated Monthly Reports
-
----
-
-# 💼 Skills Demonstrated
-
-- Data Engineering
-- ETL Pipeline Development
-- PostgreSQL
-- Data Warehousing
-- Star Schema Design
-- SQL Analytics
-- Advanced SQL
-- Business Intelligence
-- AI FinOps
-- Data Quality Validation
-- Git & GitHub
-
----
-
-# 👤 Author
-
-**Rushda Prakash**
-
-Final Year B.Tech Student
-
-Data Engineering | Business Intelligence | AI Analytics
+- **Skills Demonstrated**: Python, FastAPI, PostgreSQL, SQLite, Data Warehousing, Star Schema Design, Tiktoken Tokenization, LLM Cost Optimization, Business Intelligence, JavaScript, TailwindCSS, Git.
+- **Project Purpose**: Designed to demonstrate how AI usage logs and LLM prompt telemetry can be transformed into an active, enterprise-grade AI Cost Optimization & Governance Platform.

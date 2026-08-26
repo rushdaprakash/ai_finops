@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI FinOps Gateway — Cost Optimization & Governance Platform</title>
+
+    <!-- Tailwind CSS via CDN (enables all utility classes natively in browser) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            950: '#030712',
+                            900: '#0b0f19',
+                            850: '#111726',
+                            800: '#1f293d'
+                        },
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons & Chart.js -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Glassmorphism Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-dark-950 text-slate-100 font-sans antialiased overflow-hidden selection:bg-indigo-500 selection:text-white">
+
+    <div class="flex h-screen w-screen overflow-hidden">
+        
+        <!-- ========================================================= -->
+        <!-- CLEAN SIDEBAR NAVIGATION -->
+        <!-- ========================================================= -->
+        <aside class="w-64 bg-dark-900 border-r border-slate-800/80 flex flex-col justify-between shrink-0 select-none">
+            
+            <div>
+                <!-- Brand Header -->
+                <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-base tracking-tight text-white leading-none">AI FinOps</h1>
+                        <p class="text-[11px] text-indigo-400 font-medium mt-1">Gateway Platform</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu Links -->
+                <nav class="p-3 space-y-1.5 mt-2">
+                    <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Core Platform</div>
+                    
+                    <button onclick="switchTab('overview')" id="nav-overview" class="nav-item active">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Executive Overview</span>
+                    </button>
+                    
+                    <button onclick="switchTab('sandbox')" id="nav-sandbox" class="nav-item">
+                        <i data-lucide="cpu" class="w-4 h-4"></i>
+                        <span>AI Gateway Sandbox</span>
+                        <span class="ml-auto text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-500/30">LIVE</span>
+                    </button>
+
+                    <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-4">Governance</div>
+
+                    <button onclick="switchTab('policies')" id="nav-policies" class="nav-item">
+                        <i data-lucide="sliders" class="w-4 h-4"></i>
+                        <span>Routing Policies</span>
+                    </button>
+
+                    <button onclick="switchTab('budgets')" id="nav-budgets" class="nav-item">
+                        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                        <span>Budgets & Alerts</span>
+                    </button>
+
+                    <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-4">Management</div>
+
+                    <button onclick="switchTab('apikeys')" id="nav-apikeys" class="nav-item">
+                        <i data-lucide="key" class="w-4 h-4"></i>
+                        <span>Apps & API Keys</span>
+                    </button>
+
+                    <button onclick="switchTab('telemetry')" id="nav-telemetry" class="nav-item">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span>Telemetry Logs</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Footer Gateway System Status -->
+            <div class="p-4 m-3 rounded-xl bg-dark-850 border border-slate-800/80 text-xs">
+                <div class="flex items-center justify-between text-slate-400 mb-1.5">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="font-medium text-slate-300">Gateway Online</span>
+                    </span>
+                    <span class="text-[10px] font-mono text-indigo-400">v2.0</span>
+                </div>
+                <div class="text-[11px] text-slate-400 truncate">
+                    Target: <span class="text-slate-300 font-mono">OpenAI / Anthropic</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ========================================================= -->
+        <!-- MAIN CONTENT AREA -->
+        <!-- ========================================================= -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden bg-dark-950">
+            
+            <!-- Top Header Bar -->
+            <header class="h-16 border-b border-slate-800/80 bg-dark-900/60 backdrop-blur-md px-8 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <h2 id="page-title" class="text-lg font-bold text-white tracking-tight">Executive Overview</h2>
+                    <span class="text-slate-600">/</span>
+                    <span id="page-subtitle" class="text-xs text-slate-400">Real-time AI spend, token consumption & savings</span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Optimization Engine Active</span>
+                    </div>
+
+                    <button onclick="refreshCurrentTab()" class="p-2 rounded-lg bg-dark-850 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable View Body -->
+            <div class="flex-1 overflow-y-auto p-8">
+                
+                <!-- ========================================================= -->
+                <!-- TAB 1: EXECUTIVE OVERVIEW -->
+                <!-- ========================================================= -->
+                <section id="tab-overview" class="tab-content space-y-6">
+                    
+                    <!-- KPI Metric Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        
+                        <!-- Metric Card 1 -->
+                        <div class="card p-5 relative overflow-hidden">
+                            <div class="flex justify-between items-start">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Spend</span>
+                                <div class="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                                    <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="text-3xl font-extrabold text-white font-mono" id="kpi-total-spend">$0.00</div>
+                                <p class="text-xs text-slate-400 mt-1">Aggregated operational LLM cost</p>
+                            </div>
+                        </div>
+
+                        <!-- Metric Card 2 -->
+                        <div class="card p-5 relative overflow-hidden border-emerald-500/30 bg-gradient-to-b from-emerald-950/20 to-dark-900">
+                            <div class="flex justify-between items-start">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Automated Savings</span>
+                                <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="text-3xl font-extrabold text-emerald-400 font-mono" id="kpi-total-savings">$0.00</div>
+                                <p class="text-xs text-emerald-300/80 mt-1">Saved via smart model rerouting</p>
+                            </div>
+                        </div>
+
+                        <!-- Metric Card 3 -->
+                        <div class="card p-5 relative overflow-hidden">
+                            <div class="flex justify-between items-start">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Optimization Rate</span>
+                                <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                                    <i data-lucide="zap" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="text-3xl font-extrabold text-white font-mono" id="kpi-opt-rate">0%</div>
+                                <p class="text-xs text-slate-400 mt-1">Percentage of requests rerouted</p>
+                            </div>
+                        </div>
+
+                        <!-- Metric Card 4 -->
+                        <div class="card p-5 relative overflow-hidden">
+                            <div class="flex justify-between items-start">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Requests</span>
+                                <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                    <i data-lucide="layers" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="text-3xl font-extrabold text-white font-mono" id="kpi-total-requests">0</div>
+                                <p class="text-xs text-slate-400 mt-1">Processed LLM instructions</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Chart 1: Monthly Trend -->
+                        <div class="card p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-white">Monthly AI Spend & Savings ($)</h3>
+                                    <p class="text-xs text-slate-400">Run-rate spend vs automated cost reductions</p>
+                                </div>
+                                <span class="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-1 rounded">2025 Run-rate</span>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="chart-monthly-trend"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Department Distribution -->
+                        <div class="card p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-white">AI Spend Distribution by Department</h3>
+                                    <p class="text-xs text-slate-400">Proportional spend across organizational units</p>
+                                </div>
+                                <span class="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-1 rounded">Share %</span>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="chart-dept-spend"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Cost Efficiency Table -->
+                    <div class="card p-6">
+                        <h3 class="text-base font-bold text-white mb-1">Model Cost Efficiency Matrix</h3>
+                        <p class="text-xs text-slate-400 mb-4">Token pricing tiers and routing assignments configured in the gateway.</p>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-300">
+                                <thead class="text-xs uppercase bg-dark-950 text-slate-400 border-b border-slate-800">
+                                    <tr>
+                                        <th class="py-3 px-4">Model Name</th>
+                                        <th class="py-3 px-4">Provider</th>
+                                        <th class="py-3 px-4">Input Price / M</th>
+                                        <th class="py-3 px-4">Output Price / M</th>
+                                        <th class="py-3 px-4">Base Latency</th>
+                                        <th class="py-3 px-4">Routing Tier</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/60">
+                                    <tr class="hover:bg-slate-900/40">
+                                        <td class="py-3.5 px-4 font-mono font-bold text-indigo-300">gpt-4o</td>
+                                        <td class="py-3.5 px-4">OpenAI</td>
+                                        <td class="py-3.5 px-4 font-mono">$5.00</td>
+                                        <td class="py-3.5 px-4 font-mono">$15.00</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-400">1100 ms</td>
+                                        <td class="py-3.5 px-4"><span class="badge badge-amber">Premium / Complex</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/40">
+                                        <td class="py-3.5 px-4 font-mono font-bold text-purple-300">claude-opus</td>
+                                        <td class="py-3.5 px-4">Anthropic</td>
+                                        <td class="py-3.5 px-4 font-mono">$15.00</td>
+                                        <td class="py-3.5 px-4 font-mono">$75.00</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-400">1700 ms</td>
+                                        <td class="py-3.5 px-4"><span class="badge badge-rose">High-Tier Expert</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/40">
+                                        <td class="py-3.5 px-4 font-mono font-bold text-emerald-300">claude-haiku</td>
+                                        <td class="py-3.5 px-4">Anthropic</td>
+                                        <td class="py-3.5 px-4 font-mono">$0.25</td>
+                                        <td class="py-3.5 px-4 font-mono">$1.25</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-400">450 ms</td>
+                                        <td class="py-3.5 px-4"><span class="badge badge-emerald">Lightweight / Fast</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-900/40">
+                                        <td class="py-3.5 px-4 font-mono font-bold text-blue-300">gemini-flash</td>
+                                        <td class="py-3.5 px-4">Google</td>
+                                        <td class="py-3.5 px-4 font-mono">$0.35</td>
+                                        <td class="py-3.5 px-4 font-mono">$1.05</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-400">550 ms</td>
+                                        <td class="py-3.5 px-4"><span class="badge badge-blue">Balanced Light</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB 2: AI GATEWAY SANDBOX -->
+                <!-- ========================================================= -->
+                <section id="tab-sandbox" class="tab-content hidden space-y-6">
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        
+                        <!-- Left Column: Input Form -->
+                        <div class="lg:col-span-6 space-y-6">
+                            <div class="card p-6">
+                                <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                                    <i data-lucide="send" class="w-5 h-5 text-indigo-400"></i>
+                                    Submit Request to Gateway
+                                </h3>
+                                <p class="text-xs text-slate-400 mb-5">Test how incoming LLM instructions are analyzed for complexity and dynamically rerouted.</p>
+
+                                <form id="sandbox-form" onsubmit="handleSandboxSubmit(event)" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">User Prompt Instruction</label>
+                                        <textarea id="sb-prompt" rows="4" required class="input" placeholder="e.g. Write a short email asking my manager for leave tomorrow..."></textarea>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Requested Model</label>
+                                            <select id="sb-requested-model" class="input">
+                                                <option value="gpt-4o" selected>GPT-4o ($5.00 / $15.00)</option>
+                                                <option value="claude-opus">Claude Opus ($15.00 / $75.00)</option>
+                                                <option value="gemini-flash">Gemini Flash ($0.35 / $1.05)</option>
+                                                <option value="claude-haiku">Claude Haiku ($0.25 / $1.25)</option>
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Department</label>
+                                            <select id="sb-dept" class="input">
+                                                <option value="General">General</option>
+                                                <option value="Engineering">Engineering</option>
+                                                <option value="Marketing">Marketing</option>
+                                                <option value="Customer Support">Customer Support</option>
+                                                <option value="Finance">Finance</option>
+                                                <option value="Legal">Legal</option>
+                                                <option value="HR">HR</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" id="sb-submit-btn" class="btn-primary w-full py-3 mt-2 text-sm font-bold flex items-center justify-center gap-2">
+                                        <i data-lucide="zap" class="w-4 h-4"></i>
+                                        <span>Run & Optimize Request</span>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Preset Buttons -->
+                            <div class="card p-5">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Quick Sample Prompts</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="fillPreset('email')" class="btn-preset">Simple Leave Request Email</button>
+                                    <button onclick="fillPreset('code')" class="btn-preset">Complex SQL Query Refactor</button>
+                                    <button onclick="fillPreset('legal')" class="btn-preset">Legal NDA Contract Review</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Output Result -->
+                        <div class="lg:col-span-6">
+                            <div class="card p-6 h-full flex flex-col justify-between border-indigo-500/30">
+                                <div>
+                                    <div class="flex justify-between items-center mb-5 pb-3 border-b border-slate-800">
+                                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                            <i data-lucide="cpu" class="w-5 h-5 text-emerald-400"></i>
+                                            Gateway Decision Output
+                                        </h3>
+                                        <span id="sb-status-badge" class="badge badge-indigo">Awaiting Request</span>
+                                    </div>
+
+                                    <div id="sb-output-container">
+                                        <div class="py-16 text-center text-slate-500 space-y-2">
+                                            <i data-lucide="arrow-left-circle" class="w-10 h-10 mx-auto opacity-40"></i>
+                                            <p class="text-sm font-medium">Submit a prompt on the left to view real-time complexity analysis and cost savings.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB 3: GOVERNANCE POLICIES -->
+                <!-- ========================================================= -->
+                <section id="tab-policies" class="tab-content hidden space-y-6">
+                    <div class="max-w-3xl card p-6 space-y-6">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="font-bold text-sm text-white">Cost Optimization Priority Weight</label>
+                                <span class="font-mono text-indigo-400 font-bold" id="val-cost-weight">80%</span>
+                            </div>
+                            <input type="range" id="slider-cost" min="0" max="100" value="80" oninput="updatePolicyUI()" class="w-full accent-indigo-500">
+                            <p class="text-xs text-slate-400 mt-1">Higher weight favors lightweight models (Claude Haiku / Gemini Flash) for routine instructions.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="font-bold text-sm text-white">Response Quality Target Weight</label>
+                                <span class="font-mono text-purple-400 font-bold" id="val-quality-weight">60%</span>
+                            </div>
+                            <input type="range" id="slider-quality" min="0" max="100" value="60" oninput="updatePolicyUI()" class="w-full accent-purple-500">
+                            <p class="text-xs text-slate-400 mt-1">Ensures premium models (GPT-4o / Opus) are preserved for complex engineering logic.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="font-bold text-sm text-white">Low Latency Target Weight</label>
+                                <span class="font-mono text-emerald-400 font-bold" id="val-latency-weight">70%</span>
+                            </div>
+                            <input type="range" id="slider-latency" min="0" max="100" value="70" oninput="updatePolicyUI()" class="w-full accent-emerald-500">
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-sm text-white">Enable Automated Model Rerouting</h4>
+                                <p class="text-xs text-slate-400">Allow the Gateway to automatically reroute simple requests to cheaper models.</p>
+                            </div>
+                            <input type="checkbox" id="toggle-autoroute" checked class="w-5 h-5 accent-indigo-500 rounded">
+                        </div>
+
+                        <div class="pt-4">
+                            <button onclick="savePolicies()" class="btn-primary px-6 py-2.5 text-sm font-semibold">Save Policy Configuration</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB 4: BUDGETS & ALERTS -->
+                <!-- ========================================================= -->
+                <section id="tab-budgets" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="budgets-container">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB 5: APPS & API KEYS -->
+                <!-- ========================================================= -->
+                <section id="tab-apikeys" class="tab-content hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-base font-bold text-white">Active Enterprise API Keys</h3>
+                        <button onclick="createNewApiKey()" class="btn-primary flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Generate New Key</span>
+                        </button>
+                    </div>
+
+                    <div class="card p-6">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-300">
+                                <thead class="text-xs uppercase bg-dark-950 text-slate-400 border-b border-slate-800">
+                                    <tr>
+                                        <th class="py-3 px-4">Key Name</th>
+                                        <th class="py-3 px-4">API Key Token</th>
+                                        <th class="py-3 px-4">Associated Application</th>
+                                        <th class="py-3 px-4">Created Date</th>
+                                        <th class="py-3 px-4">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/60" id="apikeys-table-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- TAB 6: TELEMETRY LOGS -->
+                <!-- ========================================================= -->
+                <section id="tab-telemetry" class="tab-content hidden space-y-6">
+                    <div class="card p-6">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-300">
+                                <thead class="text-xs uppercase bg-dark-950 text-slate-400 border-b border-slate-800">
+                                    <tr>
+                                        <th class="py-3 px-4">Request ID</th>
+                                        <th class="py-3 px-4">Timestamp</th>
+                                        <th class="py-3 px-4">Department</th>
+                                        <th class="py-3 px-4">Requested</th>
+                                        <th class="py-3 px-4">Routed To</th>
+                                        <th class="py-3 px-4">Complexity</th>
+                                        <th class="py-3 px-4">Cost ($)</th>
+                                        <th class="py-3 px-4">Savings ($)</th>
+                                        <th class="py-3 px-4">Latency</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/60" id="telemetry-table-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Application JavaScript -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
